@@ -34,6 +34,21 @@ const UPDATE_URL = 'https://darkred-mosquito-698008.hostingersite.com/backend/up
 
 const AdminDashboard = () => {
   // Total de visitas (usa el contador mensual, que incluye todas las visitas del mes actual)
+  // Formatea el número de WhatsApp al formato internacional argentino
+  const formatWsp = (wsp) => {
+    if (!wsp) return '';
+    let num = wsp.replace(/\D/g, ''); // solo dígitos
+    // Si ya empieza con 549 y tiene 11 o más dígitos, lo dejamos
+    if (/^549\d{10,}$/.test(num)) return num;
+    // Si empieza con 54 y tiene 11 o más dígitos, agregamos el 9
+    if (/^54\d{10,}$/.test(num)) return '549' + num.slice(2);
+    // Si empieza con 9 y tiene 10 o más dígitos, agregamos el 54
+    if (/^9\d{10,}$/.test(num)) return '54' + num;
+    // Si tiene 10 o 11 dígitos, agregamos 549
+    if (/^\d{10,11}$/.test(num)) return '549' + num;
+    // Si tiene menos, lo dejamos como está
+    return num;
+  };
   const [totalVisitas, setTotalVisitas] = useState(0);
   // Exportar visitas a Excel
   const exportarVisitasExcel = async () => {
@@ -419,7 +434,7 @@ const AdminDashboard = () => {
                           size="small"
                           color="success"
                           startIcon={<WhatsAppIcon />}
-                          href={`https://wa.me/${msg.wsp}`}
+                          href={`https://wa.me/${formatWsp(msg.wsp)}`}
                           target="_blank"
                         >
                           WhatsApp

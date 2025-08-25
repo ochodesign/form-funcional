@@ -32,6 +32,16 @@ const validationSchema = Yup.object({
 
 const Contacto = () => {
   const [msgEnviado, setMsgEnviado] = useState("");
+  // Formatea el número de WhatsApp al formato internacional argentino
+  const formatWsp = (wsp) => {
+    if (!wsp) return '';
+    let num = wsp.replace(/\D/g, ''); // solo dígitos
+    if (/^549\d{10,}$/.test(num)) return num;
+    if (/^54\d{10,}$/.test(num)) return '549' + num.slice(2);
+    if (/^9\d{10,}$/.test(num)) return '54' + num;
+    if (/^\d{10,11}$/.test(num)) return '549' + num;
+    return num;
+  };
   return (
     <Box sx={{ bgcolor: '#e3f2fd', py: 6, minHeight: '100vh' }}>
       <Container maxWidth="sm">
@@ -49,7 +59,7 @@ const Contacto = () => {
               await axios.post('https://darkred-mosquito-698008.hostingersite.com/backend/contacto.php', {
                 nombre: values.nombre,
                 email: values.email,
-                wsp: values.wsp,
+                wsp: formatWsp(values.wsp),
                 motivo: values.motivo,
                 mensaje: values.mensaje
               }, {

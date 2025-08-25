@@ -24,7 +24,11 @@
 6. **Adapta el dashboard en `src/pages/AdminDashboard.jsx` para mostrar los campos que necesites.**
 7. **Personaliza estilos, textos y rutas según tu marca o cliente.**
 8. **Despliega el frontend en tu hosting y sube los archivos PHP a la carpeta pública.**
-9. **Configura el `.htaccess` para rutas SPA y acceso a endpoints PHP.**
+
+10. **Agrega el registro de visitas:**
+  - Ejecuta el SQL de `backend/crearTablaVisitas.sql` en tu base de datos.
+  - Llama al endpoint `registrarVisita.php` desde tu frontend (por ejemplo, en `App.js` o `index.js`) para registrar cada visita.
+  - El dashboard admin mostrará las estadísticas de visitas (hoy, semana, mes) automáticamente.
 
 ### 3. Recomendaciones
 - Usa validaciones y protección antispam en todos los formularios.

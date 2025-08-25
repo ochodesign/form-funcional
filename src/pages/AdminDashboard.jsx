@@ -1,5 +1,20 @@
+
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
+import { Bar } from 'react-chartjs-2';
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend
+} from 'chart.js';
+import TimelineIcon from '@mui/icons-material/Timeline';
+import TodayIcon from '@mui/icons-material/Today';
+import CalendarViewWeekIcon from '@mui/icons-material/CalendarViewWeek';
+import CalendarMonthIcon from '@mui/icons-material/CalendarMonth';
 import { Container, Typography, Paper, Card, CardContent, CardActions, Button, TextField, Grid, IconButton, Dialog, DialogTitle, DialogContent, DialogActions, Slide } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import EditIcon from '@mui/icons-material/Edit';
@@ -9,6 +24,8 @@ import EmailIcon from '@mui/icons-material/Email';
 import FileDownloadIcon from '@mui/icons-material/FileDownload';
 import * as XLSX from 'xlsx';
 
+ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
+
 const API_URL = 'https://darkred-mosquito-698008.hostingersite.com/backend/getMensajes.php';
 const MARCAR_LEIDO_URL = 'https://darkred-mosquito-698008.hostingersite.com/backend/marcarLeido.php';
 
@@ -16,6 +33,38 @@ const DELETE_URL = 'https://darkred-mosquito-698008.hostingersite.com/backend/de
 const UPDATE_URL = 'https://darkred-mosquito-698008.hostingersite.com/backend/updateMensaje.php';
 
 const AdminDashboard = () => {
+  // Total de visitas (usa el contador mensual, que incluye todas las visitas del mes actual)
+  const [totalVisitas, setTotalVisitas] = useState(0);
+  // Exportar visitas a Excel
+  const exportarVisitasExcel = async () => {
+    try {
+      const res = await axios.get('https://darkred-mosquito-698008.hostingersite.com/backend/getVisitas.php?detalle=1');
+      if (Array.isArray(res.data.visitas)) {
+        // Formatear datos para Excel
+        const datos = res.data.visitas.map(v => ({
+          ID: v.id,
+          Fecha: new Date(v.fecha).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' }),
+          IP: v.ip
+        }));
+        const ws = XLSX.utils.json_to_sheet(datos);
+        // Encabezados bonitos
+        XLSX.utils.sheet_add_aoa(ws, [['ID', 'Fecha (Argentina)', 'IP']], { origin: 'A1' });
+        // Ancho de columnas
+        ws['!cols'] = [
+          { wch: 8 }, // ID
+          { wch: 28 }, // Fecha
+          { wch: 18 }  // IP
+        ];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Visitas");
+        XLSX.writeFile(wb, "visitas_web.xlsx");
+      } else {
+        alert('No se encontraron datos de visitas.');
+      }
+    } catch (err) {
+      alert('Error al exportar visitas.');
+    }
+  };
   const [mensajes, setMensajes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -26,7 +75,26 @@ const AdminDashboard = () => {
   const [selectedMsg, setSelectedMsg] = useState(null);
   const [editData, setEditData] = useState({ nombre: '', email: '', wsp: '', motivo: '', mensaje: '' });
   const [actionLoading, setActionLoading] = useState(false);
-  // Abrir modal eliminar
+  // Estadísticas de visitas
+  const [visitas, setVisitas] = useState({ hoy: 0, semana: 0, mes: 0 });
+  const VISITAS_URL = 'https://darkred-mosquito-698008.hostingersite.com/backend/getVisitas.php';
+
+  useEffect(() => {
+    axios.get(VISITAS_URL)
+      .then(res => {
+        setVisitas(res.data);
+        // Usa solo el total histórico del backend
+        if (res.data && res.data.total !== undefined) {
+          setTotalVisitas(Number(res.data.total));
+        } else {
+          setTotalVisitas(0);
+        }
+      })
+      .catch(() => {
+        setVisitas({ hoy: 0, semana: 0, mes: 0 });
+        setTotalVisitas(0);
+      });
+  }, []);
   const handleOpenDelete = (msg) => {
     setSelectedMsg(msg);
     setOpenDelete(true);
@@ -152,6 +220,25 @@ const AdminDashboard = () => {
     <Container maxWidth="sm" sx={{ mt: 5, mb: 5 }}>
       <Paper elevation={6} sx={{ p: 3, borderRadius: 4, bgcolor: '#f5f5f5' }}>
         <Card elevation={2} sx={{ mb: 3, p: 2, bgcolor: '#e3f2fd', textAlign: 'center', borderRadius: 3 }}>
+          <div style={{ display: 'flex', justifyContent: 'center', gap: 12, marginBottom: 16 }}>
+            <Button
+              variant="contained"
+              color="primary"
+              href="/"
+            >
+              Ir al sitio
+            </Button>
+            <Button
+              variant="outlined"
+              color="error"
+              onClick={() => {
+                localStorage.removeItem('adminAuth');
+                window.location.href = '/admin';
+              }}
+            >
+              Cerrar sesión
+            </Button>
+          </div>
           <Typography variant="h5" sx={{ color: '#1976d2', fontWeight: 'bold', mb: 1 }}>
             ¡Bienvenido, {nombreCliente}!
           </Typography>
@@ -161,6 +248,57 @@ const AdminDashboard = () => {
           <Typography variant="body2" sx={{ color: 'text.secondary' }}>
             Fecha y hora de Argentina: {fechaHoraArgentina}
           </Typography>
+        </Card>
+        <Card elevation={8} sx={{ mb: 4, p: 3, borderRadius: 4, bgcolor: '#e3f2fd', textAlign: 'center', position: 'relative' }}>
+          <Typography variant="h4" sx={{ color: '#1976d2', fontWeight: 'bold', mb: 2, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}>
+            <TimelineIcon sx={{ fontSize: 32, color: '#1976d2' }} /> Estadísticas de visitas
+          </Typography>
+          <div style={{ width: '100%', maxWidth: 400, margin: '0 auto', display: 'flex', justifyContent: 'center', gap: 16 }}>
+            {['Hoy', 'Semana', 'Mes'].map((label, idx) => {
+              const value = [visitas.hoy, visitas.semana, visitas.mes][idx];
+              const color = [
+                'rgba(25, 118, 210, 0.7)',
+                'rgba(67, 160, 71, 0.7)',
+                'rgba(255, 152, 0, 0.7)'
+              ][idx];
+              return (
+                <div key={label} style={{
+                  width: 100,
+                  height: 100,
+                  background: color,
+                  borderRadius: 12,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxShadow: '0 2px 8px #0002',
+                  position: 'relative',
+                  margin: '0 4px'
+                }}>
+                  <span style={{ fontSize: 36, fontWeight: 'bold', color: '#fff', textShadow: '0 2px 8px #0004' }}>{value}</span>
+                  <span style={{ fontSize: 16, color: '#fff', opacity: 0.9, marginTop: 4 }}>{label}</span>
+                </div>
+              );
+            })}
+          </div>
+          <Typography variant="h6" sx={{ color: '#1976d2', fontWeight: 'bold', mt: 3, mb: 1 }}>
+            Total de visitas recibidas: {totalVisitas}
+          </Typography>
+          <div style={{ width: '100%', marginTop: 32, marginBottom: 8 }}>
+            <Typography variant="subtitle2" sx={{ color: '#1976d2', fontWeight: 'bold', mb: 1 }}>
+              Línea de tiempo
+            </Typography>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16 }}>
+              <div style={{ height: 2, background: '#1976d2', flex: 1, borderRadius: 2 }} />
+              <Typography variant="body2" sx={{ color: '#333', px: 2, py: 0.5, borderRadius: 2, bgcolor: '#e3f2fd', fontWeight: 'bold', boxShadow: 1 }}>
+                {fechaHoraArgentina}
+              </Typography>
+              <div style={{ height: 2, background: '#1976d2', flex: 1, borderRadius: 2 }} />
+            </div>
+            <Typography variant="caption" sx={{ color: 'text.secondary', mt: 1 }}>
+              (Próximamente podrás navegar por meses desde aquí)
+            </Typography>
+          </div>
         </Card>
         <Card elevation={8} sx={{ mb: 4, p: 3, borderRadius: 4, bgcolor: '#e3f2fd', textAlign: 'center' }}>
           <Typography variant="h4" sx={{ color: '#1976d2', fontWeight: 'bold', mb: 3 }}>

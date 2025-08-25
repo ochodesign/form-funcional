@@ -1,70 +1,51 @@
-# Getting Started with Create React App
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+# Formulario funcional + Dashboard admin
 
-## Available Scripts
+## Guía rápida para reutilizar este proyecto en nuevos desarrollos
 
-In the project directory, you can run:
+### 1. ¿Qué incluye?
+- Frontend en React con Material UI, Formik, Yup y Axios.
+- Formulario validado, protección antispam y diseño moderno.
+- Backend PHP conectado a MySQL (Hostinger, CPanel, etc).
+- Dashboard admin con filtros, edición, eliminación, exportación a Excel y gestión de mensajes.
+- UI/UX responsiva y adaptable a mobile.
 
-### `npm start`
+### 2. ¿Cómo reutilizar?
+1. **Clona o copia la carpeta del proyecto.**
+2. **Adapta los campos del formulario en `src/components/Contacto.jsx` según tu necesidad.**
+3. **Modifica la estructura de la base de datos en Hostinger/phpMyAdmin:**
+	- Cambia los campos de la tabla `contacto` según tu proyecto.
+	- Mantén el campo `leido` si quieres gestión de mensajes leídos/no leídos.
+4. **Actualiza los endpoints PHP en la carpeta `backend`:**
+	- `contacto.php` para guardar mensajes.
+	- `getMensajes.php` para listar mensajes.
+	- `deleteMensaje.php`, `updateMensaje.php`, `marcarLeido.php` para gestión admin.
+5. **Configura las variables de conexión en `dbConfig.php` con tus datos de MySQL.**
+6. **Adapta el dashboard en `src/pages/AdminDashboard.jsx` para mostrar los campos que necesites.**
+7. **Personaliza estilos, textos y rutas según tu marca o cliente.**
+8. **Despliega el frontend en tu hosting y sube los archivos PHP a la carpeta pública.**
+9. **Configura el `.htaccess` para rutas SPA y acceso a endpoints PHP.**
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+### 3. Recomendaciones
+- Usa validaciones y protección antispam en todos los formularios.
+- Mantén la estructura de carpetas para facilitar mantenimiento.
+- Personaliza el dashboard para cada cliente (nombre, logo, colores).
+- Haz pruebas en mobile y desktop antes de publicar.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+### 4. Ejemplo de estructura de base de datos
+```sql
+CREATE TABLE contacto (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(100),
+  email VARCHAR(100),
+  wsp VARCHAR(20),
+  motivo VARCHAR(50),
+  mensaje TEXT,
+  fecha DATETIME DEFAULT CURRENT_TIMESTAMP,
+  leido TINYINT(1) DEFAULT 0
+);
+```
 
-### `npm test`
+---
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
-
-### `npm run build`
-
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+**¿Dudas o necesitas adaptar algo? Solo cambia los campos y endpoints, y tendrás un sistema funcional para cualquier proyecto!**
